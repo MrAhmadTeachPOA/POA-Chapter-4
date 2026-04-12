@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double Entry Lab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f1f5f9, #ffffff 45%, #eef2ff);
+      color: #0f172a;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .hero {
+      background: #ffffff; border-radius: 28px; padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-block; background: #0f172a; color: white; font-size: 12px;
+      font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 8px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 40px; line-height: 1.1; }
+    .subtitle { color: #475569; margin-top: 10px; line-height: 1.6; max-width: 850px; }
+    .progress-box {
+      margin-top: 20px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 22px; padding: 16px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; gap: 12px;
+      font-size: 14px; color: #334155; margin-bottom: 8px;
+    }
+    .progress-bar { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #0f172a; transition: width 0.3s ease; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .tab-btn {
+      border: 1px solid #cbd5e1; background: white; color: #334155;
+      border-radius: 18px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: #0f172a; color: white; border-color: #0f172a; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: white; border-radius: 26px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      margin-bottom: 20px; overflow: hidden;
+    }
+    .card-header { padding: 24px 24px 0 24px; }
+    .card-title { font-size: 28px; font-weight: 800; margin: 0; }
+    .card-body { padding: 24px; }
+    .soft-box {
+      border-radius: 20px; padding: 18px; background: #f8fafc;
+      border: 1px solid #e2e8f0; margin-bottom: 14px;
+    }
+    .blue-box { background: #eff6ff; border-color: #bfdbfe; }
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .step-box, .example-card, .ledger-card, .token-card, .bank-item {
+      border: 1px solid #e2e8f0; border-radius: 20px; background: white; padding: 16px;
+    }
+    .example-output {
+      background: #0f172a; color: white; border-radius: 20px; padding: 18px;
+      font-family: "Courier New", monospace; line-height: 1.8;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 12px; text-align: left; border: 1px solid #e2e8f0; vertical-align: top;
+    }
+    th { background: #0f172a; color: white; }
+    .practice-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+    .bank-list { display: grid; gap: 14px; }
+    .bank-category {
+      font-size: 12px; color: #64748b; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 6px;
+    }
+    .bank-item { cursor: pointer; transition: 0.2s ease; }
+    .bank-item:hover { background: #f8fafc; }
+    .bank-item.active { background: #0f172a; color: white; border-color: #0f172a; }
+    .badge {
+      display: inline-block; padding: 6px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; border: 1px solid transparent;
+    }
+    .Asset { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .Liability { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+    .Equity { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+    .Drawings { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+    .Income { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .Expense { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip, .small-btn {
+      border: 1px solid #cbd5e1; background: white; color: #0f172a;
+      padding: 10px 14px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .chip.active, .small-btn.active { background: #0f172a; color: white; border-color: #0f172a; }
+    .token-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .token-card input {
+      width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid #cbd5e1; font-size: 14px;
+    }
+    .token-label { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #334155; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .action-btn {
+      border: none; border-radius: 16px; padding: 12px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .action-primary { background: #0f172a; color: white; }
+    .action-secondary { background: white; color: #0f172a; border: 1px solid #cbd5e1; }
+    .feedback { border-radius: 18px; padding: 14px 16px; font-weight: 700; margin-top: 10px; }
+    .feedback.ok { background: #ecfdf5; color: #166534; }
+    .feedback.bad { background: #fff1f2; color: #9f1239; }
+    .journal-entry { border: 1px solid #e2e8f0; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .journal-code {
+      background: #0f172a; color: white; border-radius: 18px; padding: 16px;
+      font-family: "Courier New", monospace; line-height: 1.8; margin-top: 10px;
+    }
+    .ledger-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .ledger-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: #f8fafc; padding: 14px 16px; border-bottom: 1px solid #e2e8f0;
+    }
+    .ledger-table-wrap { overflow-x: auto; }
+    .ledger-syllabus-table { width: 100%; border-collapse: collapse; font-size: 14px; background: white; }
+    .ledger-syllabus-table th, .ledger-syllabus-table td {
+      border: 1px solid #cbd5e1; padding: 10px 12px; vertical-align: top;
+    }
+    .ledger-syllabus-table th { background: #f8fafc; color: #0f172a; font-weight: 800; }
+    .ledger-empty-row td { height: 18px; background: #ffffff; }
+    .ledger-balance-row td { background: #fafafa; font-weight: 700; }
+    .muted { color: #64748b; font-size: 14px; }
+    @media (max-width: 980px) {
+      .practice-layout { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4, .token-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="pill">Secondary 3 Principles of Accounting</div>
+      <h1>Double Entry Lab</h1>
+      <div class="subtitle">A manipulative visual learning tool for understanding double entry recording, journal entries, and how postings appear in ledger accounts.</div>
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>Progress</span>
+          <span id="progressText">0/24 transactions</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="muted" style="margin-top:8px;">Correctly completed transactions automatically flow into the Consolidate tab.</div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="resetAllBtn" class="action-btn action-secondary">Reset All Progress</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="recap">Recap</button>
+      <button class="tab-btn" data-tab="learn">Learn</button>
+      <button class="tab-btn" data-tab="practice">Practice</button>
+      <button class="tab-btn" data-tab="consolidate">Consolidate</button>
+      <button class="tab-btn" data-tab="case-studies">Case Studies – Example Practices</button>
+      <button class="tab-btn" data-tab="syllabus-revision">Syllabus Questions – Revision</button>
+    </div>
+
+    <div id="recap" class="tab-content active">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Recap from the Previous Chapter</h2></div>
+        <div class="card-body">
+          <div class="soft-box">
+            <div style="font-weight:800; margin-bottom:10px;">In the previous chapter, you would have learnt:</div>
+            <div style="display:grid; gap:14px;">
+              <div class="step-box">
+                <div style="font-weight:800; margin-bottom:8px;">Accounting Equation</div>
+                <div style="font-size:22px; font-weight:800; color:#0f172a;">Assets = Liabilities + Equity</div>
+              </div>
+              <div class="step-box">
+                <div style="font-weight:800; margin-bottom:8px;">Expanded Accounting Equation</div>
+                <div style="font-size:22px; font-weight:800; color:#0f172a; line-height:1.5;">Assets = Liabilities + Capital + Income – Expenses – Drawings</div>
+              </div>
+              <div class="step-box">
+                <div style="font-weight:800; margin-bottom:10px;">For a specific transaction:</div>
+                <div style="display:grid; gap:8px; color:#334155; line-height:1.7;">
+                  <div>• Identify at least two accounts that have been affected.</div>
+                  <div>• Indicate whether the affected accounts are assets, liabilities, equity, income or expenses.</div>
+                  <div>• State whether the effect on the affected accounts will cause the assets, liabilities, equity, income or expenses to increase or decrease, followed by the amount.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="learn" class="tab-content">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Double Entry Recording</h2></div>
+        <div class="card-body">
+          <div class="soft-box">
+            <div style="font-weight:800; margin-bottom:8px;">Key ideas</div>
+            <div>• Every business transaction affects at least two accounts.</div>
+            <div>• At least one account is debited.</div>
+            <div>• At least one account is credited.</div>
+            <div>• Total debit amount must equal total credit amount.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">DEAD COIL</h2></div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="step-box" style="background:#f3e8ff; border-color:#d8b4fe;">
+              <div style="font-size:28px; font-weight:900; letter-spacing:0.08em; color:#6b21a8; margin-bottom:8px;">D E A D</div>
+              <div style="font-weight:800; margin-bottom:10px;">Debit side grows when these increase</div>
+              <div style="display:grid; gap:10px;">
+                <div><span class="badge Expense">Expenses</span></div>
+                <div><span class="badge Asset">Assets</span></div>
+                <div><span class="badge Drawings">Drawings</span></div>
+              </div>
+              <div class="soft-box" style="margin-top:14px; background:#faf5ff; border-color:#e9d5ff;">
+                <strong>Rule:</strong> Increase = <strong>Debit</strong><br>Decrease = <strong>Credit</strong>
+              </div>
+            </div>
+            <div class="step-box" style="background:#fff7ed; border-color:#fdba74;">
+              <div style="font-size:28px; font-weight:900; letter-spacing:0.08em; color:#c2410c; margin-bottom:8px;">C O I L</div>
+              <div style="font-weight:800; margin-bottom:10px;">Credit side grows when these increase</div>
+              <div style="display:grid; gap:10px;">
+                <div><span class="badge Equity">Owner's Capital</span></div>
+                <div><span class="badge Income">Income</span></div>
+                <div><span class="badge Liability">Liabilities</span></div>
+              </div>
+              <div class="soft-box" style="margin-top:14px; background:#fff7ed; border-color:#fed7aa;">
+                <strong>Rule:</strong> Increase = <strong>Credit</strong><br>Decrease = <strong>Debit</strong>
+              </div>
+            </div>
+          </div>
+          <div class="soft-box" style="margin-top:16px; background:#f8fafc; overflow:hidden;">
+            <div style="position:relative; min-height:260px; border-radius:20px; background:linear-gradient(180deg,#eff6ff 0%, #f8fafc 55%, #e2e8f0 56%, #e2e8f0 100%); padding:20px;">
+              <div style="position:absolute; left:50%; transform:translateX(-50%); bottom:34px; width:0; height:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:70px solid #64748b;"></div>
+              <div style="position:absolute; left:50%; transform:translateX(-50%) rotate(0deg); bottom:95px; width:82%; height:14px; background:#334155; border-radius:999px;"></div>
+              <div style="position:absolute; left:6%; bottom:125px; font-weight:900; font-size:20px; color:#5b21b6;">Debit</div>
+              <div style="position:absolute; right:6%; bottom:125px; font-weight:900; font-size:20px; color:#c2410c;">Credit</div>
+              <div style="position:absolute; left:18%; bottom:122px;"><span class="badge Expense">Expenses</span></div>
+              <div style="position:absolute; left:28%; bottom:102px;"><span class="badge Asset">Assets</span></div>
+              <div style="position:absolute; left:37%; bottom:82px;"><span class="badge Drawings">Drawings</span></div>
+              <div style="position:absolute; right:37%; bottom:82px;"><span class="badge Equity">Owner's capital</span></div>
+              <div style="position:absolute; right:27%; bottom:102px;"><span class="badge Income">Income</span></div>
+              <div style="position:absolute; right:16%; bottom:122px;"><span class="badge Liability">Liabilities</span></div>
+              <div style="position:absolute; left:50%; transform:translateX(-50%); bottom:8px; font-size:13px; color:#475569; font-weight:700;">Think of double entry as a balance: Debit on the left, Credit on the right.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Thought Process for Every Transaction</h2></div>
+        <div class="card-body">
+          <div class="grid-4">
+            <div class="step-box">1. Identify which accounts are affected.</div>
+            <div class="step-box">2. Decide whether each account increases or decreases.</div>
+            <div class="step-box">3. Apply DEAD COIL to determine Dr or Cr.</div>
+            <div class="step-box">4. Post the journal entry with the correct amounts.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Guided Examples</h2></div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="example-card" style="background:#f8fafc;">
+              <div class="soft-box blue-box"><strong>Example 1:</strong> Bought inventory by cash in hand for $500.</div>
+              <div style="display:grid; gap:10px; margin-bottom:12px;">
+                <div class="step-box"><strong>Inventory</strong> <span class="badge Asset" style="margin-left:8px;">Asset</span><br>Increase → <strong>Dr</strong></div>
+                <div class="step-box"><strong>Cash in hand</strong> <span class="badge Asset" style="margin-left:8px;">Asset</span><br>Decrease → <strong>Cr</strong></div>
+              </div>
+              <div class="example-output">Dr Inventory 500<br>&nbsp;&nbsp;&nbsp;&nbsp;Cr Cash in hand 500</div>
+            </div>
+            <div class="example-card" style="background:#f8fafc;">
+              <div class="soft-box blue-box"><strong>Example 2:</strong> Owner contributed cash at bank of $10,000.</div>
+              <div style="display:grid; gap:10px; margin-bottom:12px;">
+                <div class="step-box"><strong>Cash at bank</strong> <span class="badge Asset" style="margin-left:8px;">Asset</span><br>Increase → <strong>Dr</strong></div>
+                <div class="step-box"><strong>Capital</strong> <span class="badge Equity" style="margin-left:8px;">Equity</span><br>Increase → <strong>Cr</strong></div>
+              </div>
+              <div class="example-output">Dr Cash at bank 10000<br>&nbsp;&nbsp;&nbsp;&nbsp;Cr Capital 10000</div>
+            </div>
+            <div class="example-card" style="background:#f8fafc;">
+              <div class="soft-box blue-box"><strong>Example 3:</strong> Paid rent expense by cash at bank, $800.</div>
+              <div style="display:grid; gap:10px; margin-bottom:12px;">
+                <div class="step-box"><strong>Rent expense</strong> <span class="badge Expense" style="margin-left:8px;">Expense</span><br>Increase → <strong>Dr</strong></div>
+                <div class="step-box"><strong>Cash at bank</strong> <span class="badge Asset" style="margin-left:8px;">Asset</span><br>Decrease → <strong>Cr</strong></div>
+              </div>
+              <div class="example-output">Dr Rent expense 800<br>&nbsp;&nbsp;&nbsp;&nbsp;Cr Cash at bank 800</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Glossary of Accounts</h2></div>
+        <div class="card-body">
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">Category</th>
+                  <th style="width:22%;">Account</th>
+                  <th>Definition</th>
+                  <th style="width:28%;">Examples / clues in questions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td rowspan="7" style="background:#dcfce7; color:#166534;"><strong>Assets</strong></td><td>Cash at bank</td><td>Cash stored in the business’ bank account.</td><td>“Paid via bank transfer”, “Business bank account”</td></tr>
+                <tr><td>Cash in hand</td><td>Petty cash stored in the business premises.</td><td>“Paid via cash in hand”. If settlement method is not clear, smaller amounts are usually paid via cash in hand.</td></tr>
+                <tr><td>Equipment</td><td>Machines or tools used to help the business produce items or run operations.</td><td>“Machine”, “sewing machine”, “tool”</td></tr>
+                <tr><td>Fixtures and fittings</td><td>Furniture or fittings used to decorate or furnish business premises.</td><td>“Sofa”, “chairs”, “shelves”, “clothes racks”</td></tr>
+                <tr><td>Motor vehicles</td><td>Vehicles used to support delivery or movement for the business.</td><td>“Delivery van”, “car”, “vehicle”</td></tr>
+                <tr><td>Inventory</td><td>Goods held for sale by the business.</td><td>Any goods depending on the business, such as clothes, shoes, electronics</td></tr>
+                <tr><td>Trade receivables</td><td>Amount owed to the business by a customer.</td><td>“Sold on credit”, “customer owes the business”</td></tr>
+
+                <tr><td rowspan="2" style="background:#ffe4e6; color:#9f1239;"><strong>Liabilities</strong></td><td>Trade payables</td><td>Amount owed by the business to suppliers.</td><td>“Bought on credit”, “supplier is owed money”</td></tr>
+                <tr><td>Loan from Bank</td><td>Money borrowed from a bank that must be repaid later.</td><td>“Obtained borrowing”, “bank loan”, “loan arrangement”</td></tr>
+
+                <tr><td rowspan="2" style="background:#e0f2fe; color:#075985;"><strong>Equity</strong></td><td>Capital</td><td>Owner’s investment in the business.</td><td>“Owner contributed cash”, “owner deposited money into business”</td></tr>
+                <tr><td>Drawings</td><td>Money or goods withdrawn by the owner for personal use.</td><td>“Owner withdrew cash”, “personal use”</td></tr>
+
+                <tr><td rowspan="3" style="background:#fef3c7; color:#92400e;"><strong>Income</strong></td><td>Sales revenue</td><td>Income earned from selling goods.</td><td>“Sold goods”, “sales made”</td></tr>
+                <tr><td>Discount received</td><td>Reduction in amount payable received by the business from a supplier when settling early or in full.</td><td>“Settlement of trade payable”, “discount received”</td></tr>
+                <tr><td>Rental income</td><td>Income earned from renting out property or space.</td><td>“Received rental income”, “tenant paid rent”</td></tr>
+
+                <tr><td rowspan="8" style="background:#f3e8ff; color:#6b21a8;"><strong>Expenses</strong></td><td>Cost of sales</td><td>Cost of the inventory that has been sold.</td><td>“Cost of goods sold”, “cost of goods that was previously sold”</td></tr>
+                <tr><td>Discount allowed</td><td>Reduction in amount receivable given by the business to a customer when settling early or in full.</td><td>“Settlement of trade receivable”, “discount allowed”</td></tr>
+                <tr><td>Sales returns</td><td>Goods returned by customers which reduce sales made earlier.</td><td>“Customer returned goods sold on credit”</td></tr>
+                <tr><td>General expense</td><td>Small routine operating expenses of the business.</td><td>“General expense”, “miscellaneous expense”</td></tr>
+                <tr><td>Utilities expense</td><td>Expenses for utilities used by the business.</td><td>“Utilities bill”, “electricity”, “water”</td></tr>
+                <tr><td>Insurance expense</td><td>Cost of insurance coverage for the business.</td><td>“Insurance premium”, “insurance paid”</td></tr>
+                <tr><td>Rent expense</td><td>Cost of renting premises or space for the business.</td><td>“Paid rent”</td></tr>
+                <tr><td>Wages and salaries expense</td><td>Amount paid to staff for work done.</td><td>“Paid wages”, “paid salaries”</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="practice" class="tab-content">
+      <div class="practice-layout">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title" style="font-size:24px;">Transaction Bank</h2></div>
+          <div class="card-body"><div id="transactionBank" class="bank-list"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Manipulative Practice Workspace</h2></div>
+          <div class="card-body">
+            <div id="txPrompt" class="soft-box blue-box"></div>
+            <div style="margin-bottom:18px;">
+              <div style="font-weight:800; margin-bottom:10px;">Step 1: Select the affected account(s)</div>
+              <div id="accountOptions" class="chip-row"></div>
+            </div>
+            <div>
+              <div style="font-weight:800; margin-bottom:10px;">Step 2 to 4: Use the tokens</div>
+              <div id="tokenGrid" class="token-grid"></div>
+            </div>
+            <div class="actions">
+              <button id="checkBtn" class="action-btn action-primary">Check Answer</button>
+              <button id="resetBtn" class="action-btn action-secondary">Reset</button>
+              <button id="randomBtn" class="action-btn action-secondary">Random Transaction</button>
+            </div>
+            <div id="feedbackBox"></div>
+            <div class="soft-box" style="margin-top:16px;">
+              <div style="font-weight:800; margin-bottom:8px;">Teacher use</div>
+              <div class="muted" style="color:#334155;">This workspace acts like digital manipulatives. Students first choose the accounts, then attach change tokens, then Dr/Cr tokens, then the amount.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="consolidate" class="tab-content">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Journal Entries</h2></div>
+        <div class="card-body" id="journalArea"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Ledger Accounts</h2></div>
+        <div class="card-body" id="ledgerArea"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">How Journal Entries Appear in the Ledger</h2></div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="step-box">1. In the journal, students first record the debit and credit entry.</div>
+            <div class="step-box">2. Each debit amount is posted to the debit side of its ledger account.</div>
+            <div class="step-box">3. Each credit amount is posted to the credit side of its ledger account.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="case-studies" class="tab-content">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Case Studies – Example Practices</h2></div>
+        <div class="card-body">
+          <div class="soft-box" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <strong>Select case study:</strong>
+            <select id="caseStudySelector" style="padding:10px 12px; border-radius:12px; border:1px solid #cbd5e1; font-size:14px; min-width:320px;">
+              <option value="linen-on">Linen On Pte Ltd</option>
+              <option value="sandhus-shoes">Sandhu's Shoes</option>
+              <option value="alans-electronics">Alan's Electronics</option>
+              <option value="mindblown-tuition">Mindblown Tuition Centre</option>
+              <option value="hello-labubu">Hello Labubu Pte Ltd</option>
+            </select>
+          </div>
+          <div class="soft-box blue-box" id="caseIntroBox"></div>
+          <div style="overflow-x:auto;"><table><thead><tr><th style="width:18%;">Date</th><th>Description of transaction</th></tr></thead><tbody id="caseScenarioTableBody"></tbody></table></div>
+          <div class="soft-box" style="margin-top:16px;" id="caseTaskBox"></div>
+        </div>
+      </div>
+      <div class="practice-layout">
+        <div class="card"><div class="card-header"><h2 class="card-title" style="font-size:24px;">Scenario Transactions</h2></div><div class="card-body"><div id="caseTransactionBank" class="bank-list"></div></div></div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Case Practice Workspace</h2></div>
+          <div class="card-body">
+            <div id="caseTxPrompt" class="soft-box blue-box"></div>
+            <div style="margin-bottom:18px;"><div style="font-weight:800; margin-bottom:10px;">Step 1: Select the affected account(s)</div><div id="caseAccountOptions" class="chip-row"></div></div>
+            <div><div style="font-weight:800; margin-bottom:10px;">Step 2 to 4: Use the tokens</div><div id="caseTokenGrid" class="token-grid"></div></div>
+            <div style="margin-top:18px;"><div style="font-weight:800; margin-bottom:10px;">Step 5: Write the narration</div><div style="display:flex; gap:8px;"><input id="caseNarrationInput" type="text" placeholder="Type narration here" style="flex:1; padding:12px 14px; border-radius:14px; border:1px solid #cbd5e1; font-size:14px;" /><button id="caseAutoNarrationBtn" class="action-btn action-secondary">Auto-generate</button></div></div>
+            <div class="actions"><button id="caseCheckBtn" class="action-btn action-primary">Check Answer</button><button id="caseResetBtn" class="action-btn action-secondary">Reset</button><button id="caseResetStudyBtn" class="action-btn action-secondary">Reset Case Study</button><button id="caseRandomBtn" class="action-btn action-secondary">Random Scenario Transaction</button></div>
+            <div id="caseFeedbackBox"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><h2 class="card-title">Case Study Journal Entries</h2></div><div class="card-body" id="caseJournalArea"></div></div>
+      <div class="card"><div class="card-header"><h2 class="card-title">Case Study Ledger Accounts</h2></div><div class="card-body" id="caseLedgerArea"></div></div>
+    </div>
+
+    <div id="syllabus-revision" class="tab-content">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Syllabus Questions – Revision</h2></div>
+        <div class="card-body">
+          <div class="soft-box" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <strong>Select revision question:</strong>
+            <select id="revisionStudySelector" style="padding:10px 12px; border-radius:12px; border:1px solid #cbd5e1; font-size:14px; min-width:320px;">
+              <option value="two-pieces">Two Pieces</option>
+              <option value="fearless">Fearless</option>
+              <option value="pink-panda">Pink Panda</option>
+              <option value="friendly-neighbourhood-guy">Friendly Neighbourhood guy</option>
+              <option value="red-demons">Red Demons</option>
+              <option value="army">ARMY</option>
+              <option value="courageous-adaptability">Courageous Adaptability</option>
+            </select>
+          </div>
+          <div class="soft-box blue-box" id="revisionIntroBox"></div>
+          <div style="overflow-x:auto;"><table><thead><tr><th style="width:18%;">Date</th><th>Description of transaction</th></tr></thead><tbody id="revisionScenarioTableBody"></tbody></table></div>
+          <div class="soft-box" style="margin-top:16px;" id="revisionTaskBox"></div>
+        </div>
+      </div>
+      <div class="practice-layout">
+        <div class="card"><div class="card-header"><h2 class="card-title" style="font-size:24px;">Revision Transactions</h2></div><div class="card-body"><div id="revisionTransactionBank" class="bank-list"></div></div></div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Revision Practice Workspace</h2></div>
+          <div class="card-body">
+            <div id="revisionTxPrompt" class="soft-box blue-box"></div>
+            <div style="margin-bottom:18px;"><div style="font-weight:800; margin-bottom:10px;">Step 1: Select the affected account(s)</div><div id="revisionAccountOptions" class="chip-row"></div></div>
+            <div><div style="font-weight:800; margin-bottom:10px;">Step 2 to 4: Use the tokens</div><div id="revisionTokenGrid" class="token-grid"></div></div>
+            
+            <div class="actions"><button id="revisionCheckBtn" class="action-btn action-primary">Check Answer</button><button id="revisionResetBtn" class="action-btn action-secondary">Reset</button><button id="revisionResetStudyBtn" class="action-btn action-secondary">Reset Revision Question</button><button id="revisionRandomBtn" class="action-btn action-secondary">Random Revision Transaction</button></div>
+            <div id="revisionFeedbackBox"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><h2 class="card-title">Revision Journal Entries</h2></div><div class="card-body" id="revisionJournalArea"></div></div>
+      <div class="card"><div class="card-header"><h2 class="card-title">Revision Ledger Accounts</h2></div><div class="card-body" id="revisionLedgerArea"></div></div>
+    </div>
+  </div>
+
+  <script>
+    const accountTypeMap = {
+      "Cash at bank": "Asset",
+      "Cash in hand": "Asset",
+      "Capital": "Equity",
+      "Discount allowed": "Expense",
+      "Discount received": "Income",
+      "Drawings": "Drawings",
+      "Equipment": "Asset",
+      "Loan from Bank": "Liability",
+      "Sales revenue": "Income",
+      "Sales returns": "Expense",
+      "Trade payables": "Liability",
+      "Trade receivables": "Asset",
+      "Inventory": "Asset",
+      "Fixtures and fittings": "Asset",
+      "Motor vehicles": "Asset",
+      "Cost of sales": "Expense",
+      "General expense": "Expense",
+      "Utilities expense": "Expense",
+      "Insurance expense": "Expense",
+      "Rent expense": "Expense",
+      "Wages and salaries expense": "Expense",
+      "Rental income": "Income",
+      "Tuition fee revenue": "Income"
+    };
+
+    const transactions = [
+      { id: 1, category: "Owner / Financing", prompt: "Owner started the business by depositing $10,000 into the business bank account.", amount: 10000, accounts: [{ name: "Cash at bank", change: "Increase", entry: "Dr" }, { name: "Capital", change: "Increase", entry: "Cr" }] },
+      { id: 2, category: "Owner / Financing", prompt: "The business obtained a loan from Bank and the money was received in the bank account, $8,000.", amount: 8000, accounts: [{ name: "Cash at bank", change: "Increase", entry: "Dr" }, { name: "Loan from Bank", change: "Increase", entry: "Cr" }] },
+      { id: 3, category: "Non-current Assets", prompt: "Bought equipment by bank transfer, $2,500.", amount: 2500, accounts: [{ name: "Equipment", change: "Increase", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 4, category: "Purchases / Sales", prompt: "Bought inventory by cash in hand, $900.", amount: 900, accounts: [{ name: "Inventory", change: "Increase", entry: "Dr" }, { name: "Cash in hand", change: "Decrease", entry: "Cr" }] },
+      { id: 5, category: "Purchases / Sales", prompt: "Sold inventory for cash in hand, $1,400.", amount: 1400, accounts: [{ name: "Cash in hand", change: "Increase", entry: "Dr" }, { name: "Sales revenue", change: "Increase", entry: "Cr" }] },
+      { id: 6, category: "Owner / Financing", prompt: "Owner withdrew $300 cash from the bank for personal use.", amount: 300, accounts: [{ name: "Drawings", change: "Increase", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 7, category: "Purchases / Sales", prompt: "Bought inventory on credit from supplier, $1,200.", amount: 1200, accounts: [{ name: "Inventory", change: "Increase", entry: "Dr" }, { name: "Trade payables", change: "Increase", entry: "Cr" }] },
+      { id: 8, category: "Purchases / Sales", prompt: "Returned inventory previously bought on credit to supplier, $150.", amount: 150, accounts: [{ name: "Trade payables", change: "Decrease", entry: "Dr" }, { name: "Inventory", change: "Decrease", entry: "Cr" }] },
+      { id: 9, category: "Purchases / Sales", prompt: "Paid a supplier by bank transfer, $600.", amount: 600, accounts: [{ name: "Trade payables", change: "Decrease", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 10, category: "Purchases / Sales", prompt: "Sold inventory on credit to a customer, $1,800.", amount: 1800, accounts: [{ name: "Trade receivables", change: "Increase", entry: "Dr" }, { name: "Sales revenue", change: "Increase", entry: "Cr" }] },
+      { id: 11, category: "Purchases / Sales", prompt: "Customer returned inventory previously sold on credit, $200.", amount: 200, accounts: [{ name: "Sales returns", change: "Increase", entry: "Dr" }, { name: "Trade receivables", change: "Decrease", entry: "Cr" }] },
+      { id: 12, category: "Purchases / Sales", prompt: "Received bank transfer from a trade receivable, $700.", amount: 700, accounts: [{ name: "Cash at bank", change: "Increase", entry: "Dr" }, { name: "Trade receivables", change: "Decrease", entry: "Cr" }] },
+      { id: 13, category: "Owner / Financing", prompt: "Repaid part of the loan from Bank by bank transfer, $1,000.", amount: 1000, accounts: [{ name: "Loan from Bank", change: "Decrease", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 14, category: "Expenses / Income", prompt: "Paid rent expense by bank transfer, $500.", amount: 500, accounts: [{ name: "Rent expense", change: "Increase", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 15, category: "Expenses / Income", prompt: "Paid utilities expense by cash in hand, $120.", amount: 120, accounts: [{ name: "Utilities expense", change: "Increase", entry: "Dr" }, { name: "Cash in hand", change: "Decrease", entry: "Cr" }] },
+      { id: 16, category: "Expenses / Income", prompt: "Paid insurance expense by bank transfer, $350.", amount: 350, accounts: [{ name: "Insurance expense", change: "Increase", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 17, category: "Expenses / Income", prompt: "Paid wages and salaries expense in cash, $900.", amount: 900, accounts: [{ name: "Wages and salaries expense", change: "Increase", entry: "Dr" }, { name: "Cash in hand", change: "Decrease", entry: "Cr" }] },
+      { id: 18, category: "Expenses / Income", prompt: "Received rental income by bank transfer, $650.", amount: 650, accounts: [{ name: "Cash at bank", change: "Increase", entry: "Dr" }, { name: "Rental income", change: "Increase", entry: "Cr" }] },
+      { id: 19, category: "Discounts", prompt: "a. In settlement of a trade receivable amount of $1 000 from a customer, $980 was received by bank transfer.<br><br>b. Discount allowed from the settlement amounts to $20.", amount: 1000, accounts: [{ name: "Cash at bank", change: "Increase", entry: "Dr", amount: 980 }, { name: "Discount allowed", change: "Increase", entry: "Dr", amount: 20 }, { name: "Trade receivables", change: "Decrease", entry: "Cr", amount: 980 }, { name: "Trade receivables", change: "Decrease", entry: "Cr", amount: 20 }], postings: [{ lines: [{ name: "Cash at bank", entry: "Dr", amount: 980 }, { name: "Trade receivables", entry: "Cr", amount: 980 }] }, { lines: [{ name: "Discount allowed", entry: "Dr", amount: 20 }, { name: "Trade receivables", entry: "Cr", amount: 20 }] }] },
+      { id: 20, category: "Discounts", prompt: "a. In settlement of an amount of $500 owing to a trade payable, $490 was paid by bank transfer.<br><br>b. Discount received from the settlement amounts to $10.", amount: 500, accounts: [{ name: "Trade payables", change: "Decrease", entry: "Dr", amount: 490 }, { name: "Trade payables", change: "Decrease", entry: "Dr", amount: 10 }, { name: "Cash at bank", change: "Decrease", entry: "Cr", amount: 490 }, { name: "Discount received", change: "Increase", entry: "Cr", amount: 10 }], postings: [{ lines: [{ name: "Trade payables", entry: "Dr", amount: 490 }, { name: "Cash at bank", entry: "Cr", amount: 490 }] }, { lines: [{ name: "Trade payables", entry: "Dr", amount: 10 }, { name: "Discount received", entry: "Cr", amount: 10 }] }] },
+      { id: 21, category: "Non-current Assets", prompt: "Bought fixtures and fittings by bank transfer, $3,200.", amount: 3200, accounts: [{ name: "Fixtures and fittings", change: "Increase", entry: "Dr" }, { name: "Cash at bank", change: "Decrease", entry: "Cr" }] },
+      { id: 22, category: "Non-current Assets", prompt: "Bought a motor vehicle by bank loan arrangement, $25,000.", amount: 25000, accounts: [{ name: "Motor vehicles", change: "Increase", entry: "Dr" }, { name: "Loan from Bank", change: "Increase", entry: "Cr" }] },
+      { id: 23, category: "Expenses / Income", prompt: "Paid general expense in cash, $85.", amount: 85, accounts: [{ name: "General expense", change: "Increase", entry: "Dr" }, { name: "Cash in hand", change: "Decrease", entry: "Cr" }] },
+      { id: 24, category: "Purchases / Sales", prompt: "The cost of goods that was previously sold amounted to $500.", amount: 500, accounts: [{ name: "Cost of sales", change: "Increase", entry: "Dr" }, { name: "Inventory", change: "Decrease", entry: "Cr" }] }
+    ];
+
+    const caseStudies = {
+      'linen-on': {
+        intro: '<strong>Linen On Pte Ltd</strong> is a fashion retail outlet. The following transactions took place during the month of January 2025.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in January 2025. Narrations are required.',
+        closingDate: 'Feb 1',
+        transactions: [
+          { id: 1, date: '2025 Jan 1', prompt: 'Melody, the owner of Linen On Pte Ltd, deposited $1,000 of her own cash into the business bank account.', amount: 1000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Capital', change: 'Increase', entry: 'Cr' }], narration: 'Contribution of $1 000 from owner to business bank account' },
+          { id: 2, date: '2025 Jan 9', prompt: 'The business obtained a loan of $20,000 from Izakaya Bank.', amount: 20000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr' }], narration: 'Obtained borrowing of $20 000' },
+          { id: 3, date: '2025 Jan 11', prompt: 'The business installed clothes racks and shelves costing $5,000 from Ikeo in its shop. $3,000 of the cost was paid via bank transfer. The remaining $2,000 was on credit.', amount: 5000, accounts: [{ name: 'Fixtures and fittings', change: 'Increase', entry: 'Dr', amount: 5000 }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr', amount: 3000 }, { name: 'Trade payables', change: 'Increase', entry: 'Cr', amount: 2000 }], narration: 'Purchased fixtures and fittings of $5 000, $3 000 via bank transfer and $2 000 on credit' },
+          { id: 4, date: '2025 Jan 15', prompt: 'The business bought a sewing machine on credit for $1,800.', amount: 1800, accounts: [{ name: 'Equipment', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased equipment of $1 800 on credit' },
+          { id: 5, date: '2025 Jan 22', prompt: 'The owner introduced an additional $4,500 into the business bank account.', amount: 4500, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Capital', change: 'Increase', entry: 'Cr' }], narration: 'Contribution of $4 500 from owner to business bank account' },
+          { id: 6, date: '2025 Jan 28', prompt: 'The business purchased a delivery van for $18,000 through a bank loan arrangement.', amount: 18000, accounts: [{ name: 'Motor vehicles', change: 'Increase', entry: 'Dr' }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr' }], narration: 'Purchased motor vehicle for $18 000 through bank loan arrangement.' }
+        ]
+      },
+      'sandhus-shoes': {
+        intro: "<strong>Sandhu's Shoes</strong> is a shoes outlet. The following transactions took place during the month of February 2025.",
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in February 2025. Narrations are required.',
+        closingDate: 'Mar 1',
+        transactions: [
+          { id: 1, date: '2025 Feb 2', prompt: 'Bought inventory on credit from Fast Feet Suppliers, $4,000.', amount: 4000, accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased inventory on credit for $4 000' },
+          { id: 2, date: '2025 Feb 6', prompt: 'Sold shoes on credit to a customer, $2,800.', amount: 2800, accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Sales revenue', change: 'Increase', entry: 'Cr' }], narration: 'Sold inventory on credit for $2 800' },
+          { id: 3, date: '2025 Feb 10', prompt: 'Returned inventory previously bought on credit to supplier, $300.', amount: 300, accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Inventory', change: 'Decrease', entry: 'Cr' }], narration: 'Returned inventory bought on credit, $300' },
+          { id: 4, date: '2025 Feb 15', prompt: 'a. In settlement of a trade receivable amount of $2,000 from a customer, $1,960 was received by bank transfer.<br><br>b. Discount allowed from the settlement amounts to $40.', amount: 2000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr', amount: 1960 }, { name: 'Discount allowed', change: 'Increase', entry: 'Dr', amount: 40 }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr', amount: 1960 }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr', amount: 40 }], postings: [{ lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 1960 }, { name: 'Trade receivables', entry: 'Cr', amount: 1960 }], narration: 'Received $1 960 by bank transfer from trade receivables.' }, { lines: [{ name: 'Discount allowed', entry: 'Dr', amount: 40 }, { name: 'Trade receivables', entry: 'Cr', amount: 40 }], narration: 'Discount allowed of $40 from settlement of trade receivables.' }], narration: 'Received $1 960 by bank transfer from trade receivable and allowed discount of $40' },
+          { id: 5, date: '2025 Feb 20', prompt: 'a. In settlement of an amount of $2,500 owing to a trade payable, $2,430 was paid by bank transfer.<br><br>b. Discount received from the settlement amounts to $70.', amount: 2500, accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr', amount: 2430 }, { name: 'Trade payables', change: 'Decrease', entry: 'Dr', amount: 70 }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr', amount: 2430 }, { name: 'Discount received', change: 'Increase', entry: 'Cr', amount: 70 }], postings: [{ lines: [{ name: 'Trade payables', entry: 'Dr', amount: 2430 }, { name: 'Cash at bank', entry: 'Cr', amount: 2430 }], narration: 'Paid $2 430 by bank transfer to trade payable.' }, { lines: [{ name: 'Trade payables', entry: 'Dr', amount: 70 }, { name: 'Discount received', entry: 'Cr', amount: 70 }], narration: 'Discount received of $70 from settlement of trade payables.' }], narration: 'Paid $2 430 by bank transfer to trade payable and received discount of $70' },
+          { id: 6, date: '2025 Feb 25', prompt: 'Customer returned shoes previously sold on credit, $250.', amount: 250, accounts: [{ name: 'Sales returns', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], narration: 'Goods sold on credit returned by customer, $250' }
+        ]
+      },
+      'alans-electronics': {
+        intro: "<strong>Alan's Electronics</strong> is an electronics outlet. The following transactions took place during the month of March 2025.",
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in March 2025. Narrations are required.',
+        closingDate: 'Apr 1',
+        transactions: [
+          { id: 1, date: '2025 Mar 1', prompt: 'Alan, the owner, deposited $12,000 into the business bank account.', amount: 12000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Capital', change: 'Increase', entry: 'Cr' }], narration: 'Contribution of $12 000 from owner to business bank account' },
+          { id: 2, date: '2025 Mar 4', prompt: 'The business obtained a bank loan of $15,000.', amount: 15000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr' }], narration: 'Obtained borrowing of $15 000' },
+          { id: 3, date: '2025 Mar 8', prompt: 'Bought inventory on credit, $2,400.', amount: 2400, accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased inventory on credit for $2 400' },
+          { id: 4, date: '2025 Mar 12', prompt: 'Received rental income by bank transfer, $900.', amount: 900, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Rental income', change: 'Increase', entry: 'Cr' }], narration: 'Received rental income of $900 by bank transfer' },
+          { id: 5, date: '2025 Mar 18', prompt: 'Paid rent expense by bank transfer, $1,200.', amount: 1200, accounts: [{ name: 'Rent expense', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Paid rent expense of $1 200 by bank transfer' },
+          { id: 6, date: '2025 Mar 24', prompt: 'Sold accessories on credit, $650.', amount: 650, accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Sales revenue', change: 'Increase', entry: 'Cr' }], narration: 'Sold inventory on credit for $650' }
+        ]
+      },
+      'mindblown-tuition': {
+        intro: '<strong>Mindblown Tuition Centre</strong> is a tuition centre that provides tuition services. The following transactions took place during the month of April 2025.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in April 2025. Narrations are required.',
+        closingDate: 'May 1',
+        transactions: [
+          { id: 1, date: '2025 Apr 2', prompt: 'The tuition centre obtained a bank loan of $10,000 and the money was credited into the business bank account.', amount: 10000, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr' }], narration: 'Obtained borrowing of $10 000' },
+          { id: 2, date: '2025 Apr 5', prompt: 'Provided tuition services on credit to parents, $2,400.', amount: 2400, accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Tuition fee revenue', change: 'Increase', entry: 'Cr' }], narration: 'Provided tuition services on credit for $2 400' },
+          { id: 3, date: '2025 Apr 9', prompt: 'Bought computers for students to use during lessons on credit, $3,000.', amount: 3000, accounts: [{ name: 'Equipment', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased equipment on credit for $3 000' },
+          { id: 4, date: '2025 Apr 14', prompt: 'Paid utilities expense by bank transfer, $280.', amount: 280, accounts: [{ name: 'Utilities expense', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Paid utilities expense of $280 by bank transfer' },
+          { id: 5, date: '2025 Apr 20', prompt: 'Repaid part of the bank loan by bank transfer, $1,500.', amount: 1500, accounts: [{ name: 'Loan from Bank', change: 'Decrease', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Repaid borrowing of $1 500 by bank transfer' },
+          { id: 6, date: '2025 Apr 26', prompt: 'Received $2,200 by bank transfer from parents for tuition fees owing.', amount: 2200, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], narration: 'Received $2 200 by bank transfer from trade receivables' }
+        ]
+      },
+      'hello-labubu': {
+        intro: '<strong>Hello Labubu Pte Ltd</strong> is a retail store that sells premium Labubu collectibles. The following transactions took place during the month of May 2025.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in May 2025. Narrations are required.',
+        closingDate: 'Jun 1',
+        transactions: [
+          { id: 1, date: '2025 May 3', prompt: 'The owner withdrew $400 from the business bank account for personal use.', amount: 400, accounts: [{ name: 'Drawings', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Drawings of $400 by owner from business bank account' },
+          { id: 2, date: '2025 May 7', prompt: 'Bought display shelves on credit, $1,200.', amount: 1200, accounts: [{ name: 'Fixtures and fittings', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased fixtures and fittings on credit for $1 200' },
+          { id: 3, date: '2025 May 12', prompt: 'Sold premium Labubu items on credit to a customer, $3,600.', amount: 3600, accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Sales revenue', change: 'Increase', entry: 'Cr' }], narration: 'Sold inventory on credit for $3 600' },
+          { id: 4, date: '2025 May 18', prompt: 'a. In settlement of a trade receivable amount of $1,500 from a customer, $1,470 was received by bank transfer.<br><br>b. Discount allowed from the settlement amounts to $30.', amount: 1500, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr', amount: 1470 }, { name: 'Discount allowed', change: 'Increase', entry: 'Dr', amount: 30 }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr', amount: 1470 }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr', amount: 30 }], postings: [{ lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 1470 }, { name: 'Trade receivables', entry: 'Cr', amount: 1470 }], narration: 'Received $1 470 by bank transfer from trade receivables.' }, { lines: [{ name: 'Discount allowed', entry: 'Dr', amount: 30 }, { name: 'Trade receivables', entry: 'Cr', amount: 30 }], narration: 'Discount allowed of $30 from settlement of trade receivables.' }], narration: 'Received $1 470 by bank transfer from trade receivable and allowed discount of $30' },
+          { id: 5, date: '2025 May 23', prompt: 'Bought inventory on credit, $250.', amount: 250, accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], narration: 'Purchased inventory on credit for $250' },
+          { id: 6, date: '2025 May 29', prompt: 'The owner withdrew inventory costing $180 for personal use.', amount: 180, accounts: [{ name: 'Drawings', change: 'Increase', entry: 'Dr' }, { name: 'Inventory', change: 'Decrease', entry: 'Cr' }], narration: 'Drawings of inventory costing $180 by owner' }
+        ]
+      }
+    };
+
+    const revisionStudies = {
+      'two-pieces': {
+        intro: 'Luffy buys goods from Nami on credit. The following transactions took place in July 2025.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in July 2025. Narrations are required.',
+        closingDate: 'Aug 1',
+        transactions: [
+          { id: 1, date: '2025 Jul 6', prompt: 'Sold goods to Luffy at list price $8,000, less 5% trade discount.', amount: '', accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Sales revenue', change: 'Increase', entry: 'Cr' }], answerAmount: 7600, narration: 'Sold goods on credit at net price of $7 600 after trade discount' },
+          { id: 2, date: '2025 Jul 8', prompt: 'Luffy returned damaged goods with a list price of $2,000 to Nami. The goods were purchased on 6 July.', amount: '', accounts: [{ name: 'Sales returns', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], answerAmount: 1900, narration: 'Goods sold on credit returned by customer at net price of $1 900' },
+          { id: 3, date: '2025 Jul 19', prompt: 'Luffy settled the amount owed to Nami in the month of July by electronic bank transfer, less 8% cash discount.', amount: '', accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Discount allowed', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], answerAmountsByName: { 'Cash at bank': [5244], 'Discount allowed': [456], 'Trade receivables': [5244, 456] }, postings: [{ lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 5244 }, { name: 'Trade receivables', entry: 'Cr', amount: 5244 }], narration: 'Received $5 244 by electronic bank transfer from trade receivables.' }, { lines: [{ name: 'Discount allowed', entry: 'Dr', amount: 456 }, { name: 'Trade receivables', entry: 'Cr', amount: 456 }], narration: 'Discount allowed of $456 from settlement of trade receivables.' }], narration: 'Received settlement by electronic bank transfer less cash discount allowed' }
+        ]
+      },
+      'fearless': {
+        intro: 'Kazuha buys goods from Chaewon on credit. The following transactions took place in June 2023.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in June 2023. Narrations are required.',
+        closingDate: 'Jul 1',
+        transactions: [
+          { id: 1, date: '2023 Jun 5', prompt: 'Purchased goods from Chaewon at list price $5,000, less 5% trade discount.', amount: '', accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], answerAmount: 4750, narration: 'Purchased inventory on credit at net price of $4 750 after trade discount' },
+          { id: 2, date: '2023 Jun 12', prompt: 'Returned damaged goods costing $1,000 to Chaewon. The goods were purchased on 5 June.', amount: '', accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Inventory', change: 'Decrease', entry: 'Cr' }], answerAmount: 950, narration: 'Returned inventory bought on credit at net price of $950' },
+          { id: 3, date: '2023 Jun 25', prompt: 'Paid Chaewon by bank transfer for the amount owed in the month of June, less 2% cash discount.', amount: '', accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }, { name: 'Discount received', change: 'Increase', entry: 'Cr' }], answerAmountsByName: { 'Trade payables': [3724, 76], 'Cash at bank': [3724], 'Discount received': [76] }, postings: [{ lines: [{ name: 'Trade payables', entry: 'Dr', amount: 3724 }, { name: 'Cash at bank', entry: 'Cr', amount: 3724 }], narration: 'Paid $3 724 by bank transfer to trade payables.' }, { lines: [{ name: 'Trade payables', entry: 'Dr', amount: 76 }, { name: 'Discount received', entry: 'Cr', amount: 76 }], narration: 'Discount received of $76 from settlement of trade payables.' }], narration: 'Paid trade payable by bank transfer less cash discount received' }
+        ]
+      },
+      'pink-panda': {
+        intro: 'Jennie sells goods to Lisa on credit. She allows Lisa a trade discount of 10% on all sales. The following transactions took place during April 2022.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in April 2022. Narrations are required.',
+        closingDate: 'May 1',
+        transactions: [
+          { id: 1, date: '2022 Apr 7', prompt: 'Sold goods to Lisa, list price $9,000. The cost of the goods sold was $3,000.', amount: '', accounts: [{ name: 'Trade receivables', change: 'Increase', entry: 'Dr' }, { name: 'Sales revenue', change: 'Increase', entry: 'Cr' }, { name: 'Cost of sales', change: 'Increase', entry: 'Dr', amount: 3000 }, { name: 'Inventory', change: 'Decrease', entry: 'Cr', amount: 3000 }], answerAmountsByName: { 'Trade receivables': [8100], 'Sales revenue': [8100] }, postings: [{ lines: [{ name: 'Trade receivables', entry: 'Dr', amount: 8100 }, { name: 'Sales revenue', entry: 'Cr', amount: 8100 }], narration: 'Sold goods on credit at net price of $8 100 after trade discount.' }, { lines: [{ name: 'Cost of sales', entry: 'Dr', amount: 3000 }, { name: 'Inventory', entry: 'Cr', amount: 3000 }], narration: 'Recognised cost of sales of $3 000.' }], narration: 'Sold goods on credit at net price of $8 100 after trade discount' },
+          { id: 2, date: '2022 Apr 26', prompt: 'Lisa settled the outstanding amount owed by bank transfer, less 5% cash discount.', amount: '', accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Discount allowed', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], answerAmountsByName: { 'Cash at bank': [7695], 'Discount allowed': [405], 'Trade receivables': [7695, 405] }, postings: [{ lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 7695 }, { name: 'Trade receivables', entry: 'Cr', amount: 7695 }], narration: 'Received $7 695 by bank transfer from trade receivables.' }, { lines: [{ name: 'Discount allowed', entry: 'Dr', amount: 405 }, { name: 'Trade receivables', entry: 'Cr', amount: 405 }], narration: 'Discount allowed of $405 from settlement of trade receivables.' }], narration: 'Received settlement by bank transfer less cash discount allowed' }
+        ]
+      },
+      'friendly-neighbourhood-guy': {
+        intro: 'Peter Ltd buys goods from Harry Traders on credit. The following transactions took place in July 2024.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in July 2024. Narrations are required.',
+        closingDate: 'Aug 1',
+        transactions: [
+          { id: 1, date: '2024 Jul 6', prompt: 'Purchased goods from Harry Traders at list price $7,000, less 10% trade discount.', amount: '', accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr' }, { name: 'Trade payables', change: 'Increase', entry: 'Cr' }], answerAmount: 6300, narration: 'Purchased inventory on credit at net price of $6 300 after trade discount' },
+          { id: 2, date: '2024 Jul 13', prompt: 'Returned damaged goods costing $1,400 to Harry Traders. The goods were purchased on 6 July.', amount: '', accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Inventory', change: 'Decrease', entry: 'Cr' }], answerAmount: 1260, narration: 'Returned inventory bought on credit at net price of $1 260' },
+          { id: 3, date: '2024 Jul 17', prompt: 'Settled the amount owed to Harry Traders in the month of July by electronic bank transfer, less 5% cash discount.', amount: '', accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Trade payables', change: 'Decrease', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }, { name: 'Discount received', change: 'Increase', entry: 'Cr' }], answerAmountsByName: { 'Trade payables': [4788, 252], 'Cash at bank': [4788], 'Discount received': [252] }, postings: [{ lines: [{ name: 'Trade payables', entry: 'Dr', amount: 4788 }, { name: 'Cash at bank', entry: 'Cr', amount: 4788 }], narration: 'Paid $4 788 by electronic bank transfer to trade payables.' }, { lines: [{ name: 'Trade payables', entry: 'Dr', amount: 252 }, { name: 'Discount received', entry: 'Cr', amount: 252 }], narration: 'Discount received of $252 from settlement of trade payables.' }], narration: 'Paid trade payable by electronic bank transfer less cash discount received' }
+        ]
+      },
+      'red-demons': {
+        intro: 'Beckham owns an IT repairs business. The following transactions took place in the month of April 2023.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in April 2023. Narrations are required.',
+        closingDate: 'May 1',
+        transactions: [
+          { id: 1, date: '2023 Apr 3', prompt: 'Business paid monthly rent of $7,500 by electronic bank transfer.', amount: 7500, accounts: [{ name: 'Rent expense', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Paid rent expense of $7 500 by electronic bank transfer' },
+          { id: 2, date: '2023 Apr 11', prompt: 'Business took a bank loan of $35,000. $11,000 was used to purchase equipment and the remainder was banked in.', amount: 35000, accounts: [{ name: 'Equipment', change: 'Increase', entry: 'Dr', amount: 11000 }, { name: 'Cash at bank', change: 'Increase', entry: 'Dr', amount: 24000 }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr', amount: 11000 }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr', amount: 24000 }], postings: [{ lines: [{ name: 'Equipment', entry: 'Dr', amount: 11000 }, { name: 'Loan from Bank', entry: 'Cr', amount: 11000 }], narration: 'Purchased equipment using bank loan of $11 000.' }, { lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 24000 }, { name: 'Loan from Bank', entry: 'Cr', amount: 24000 }], narration: 'Banked in $24 000 from bank loan.' }], narration: 'Obtained bank loan of $35 000, with $11 000 used for equipment and $24 000 banked in' },
+          { id: 3, date: '2023 Apr 23', prompt: 'Business received $3,900 by bank transfer from credit customer Ronaldo.', amount: 3900, accounts: [{ name: 'Cash at bank', change: 'Increase', entry: 'Dr' }, { name: 'Trade receivables', change: 'Decrease', entry: 'Cr' }], narration: 'Received $3 900 by bank transfer from trade receivable' }
+        ]
+      },
+      'army': {
+        intro: 'Jongkook owns a music apparel shop. The following transactions took place in the month of February 2022.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in February 2022. Narrations are required.',
+        closingDate: 'Mar 1',
+        transactions: [
+          { id: 1, date: '2022 Feb 7', prompt: 'Jongkook paid $2,200 for his personal insurance with a bank transfer.', amount: 2200, accounts: [{ name: 'Drawings', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Drawings of $2 200 paid by bank transfer for owner personal insurance' },
+          { id: 2, date: '2022 Feb 18', prompt: 'A set of albums was returned by a credit customer. The cost of the set of albums returned was $500.', amount: 500, accounts: [{ name: 'Inventory', change: 'Increase', entry: 'Dr', amount: 500 }, { name: 'Cost of sales', change: 'Decrease', entry: 'Cr', amount: 500 }], narration: 'Reversed cost of sales of $500 for albums returned by credit customer' },
+          { id: 3, date: '2022 Feb 23', prompt: 'A loan of $30,000 was taken from Bangnine Bank. $10,100 was used to pay credit supplier Jimin and the remainder was banked in.', amount: 30000, accounts: [{ name: 'Trade payables', change: 'Decrease', entry: 'Dr', amount: 10100 }, { name: 'Cash at bank', change: 'Increase', entry: 'Dr', amount: 19900 }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr', amount: 10100 }, { name: 'Loan from Bank', change: 'Increase', entry: 'Cr', amount: 19900 }], postings: [{ lines: [{ name: 'Trade payables', entry: 'Dr', amount: 10100 }, { name: 'Loan from Bank', entry: 'Cr', amount: 10100 }], narration: 'Used bank loan of $10 100 to pay trade payable.' }, { lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 19900 }, { name: 'Loan from Bank', entry: 'Cr', amount: 19900 }], narration: 'Banked in $19 900 from bank loan.' }], narration: 'Obtained bank loan of $30 000, with $10 100 used to pay trade payable and $19 900 banked in' }
+        ]
+      },
+      'courageous-adaptability': {
+        intro: 'Aiden owns Aiden Music, a business selling sports equipment. The following transactions took place in the month of July 2024.',
+        task: '<strong>Task:</strong> Prepare journal entries to record the transactions that occurred in July 2024. Narrations are required.',
+        closingDate: 'Aug 1',
+        transactions: [
+          { id: 1, date: '2024 Jul 3', prompt: 'Aiden contributed a bank transfer of $30,000 to the business – of this amount, $15,000 was used to purchase fixtures and fittings.', amount: 30000, accounts: [{ name: 'Fixtures and fittings', change: 'Increase', entry: 'Dr', amount: 15000 }, { name: 'Cash at bank', change: 'Increase', entry: 'Dr', amount: 15000 }, { name: 'Capital', change: 'Increase', entry: 'Cr', amount: 15000 }, { name: 'Capital', change: 'Increase', entry: 'Cr', amount: 15000 }], postings: [{ lines: [{ name: 'Fixtures and fittings', entry: 'Dr', amount: 15000 }, { name: 'Capital', entry: 'Cr', amount: 15000 }], narration: 'Owner contributed $15 000 used to purchase fixtures and fittings.' }, { lines: [{ name: 'Cash at bank', entry: 'Dr', amount: 15000 }, { name: 'Capital', entry: 'Cr', amount: 15000 }], narration: 'Owner contributed $15 000 banked into the business account.' }], narration: 'Contribution of $30 000 from owner, with $15 000 used to purchase fixtures and fittings and $15 000 banked in' },
+          { id: 2, date: '2024 Jul 17', prompt: 'The business paid $4,400 for rent by electronic bank transfer.', amount: 4400, accounts: [{ name: 'Rent expense', change: 'Increase', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Paid rent expense of $4 400 by electronic bank transfer' },
+          { id: 3, date: '2024 Jul 28', prompt: 'The business repaid $7,000 of the loan from Constance Bank by bank transfer.', amount: 7000, accounts: [{ name: 'Loan from Bank', change: 'Decrease', entry: 'Dr' }, { name: 'Cash at bank', change: 'Decrease', entry: 'Cr' }], narration: 'Repaid borrowing of $7 000 by bank transfer' }
+        ]
+      }
+    };
+
+    const allAccountOptions = Object.keys(accountTypeMap).sort();
+    let selectedId = 1, selectedAccounts = [], workings = {}, solvedMap = {};
+    let currentCaseStudyKey = 'linen-on', caseSelectedId = 1, caseSelectedAccounts = [], caseWorkings = {}, caseSolvedMap = { 'linen-on': {}, 'sandhus-shoes': {}, 'alans-electronics': {}, 'mindblown-tuition': {}, 'hello-labubu': {} };
+    let currentRevisionStudyKey = 'two-pieces', revisionSelectedId = 1, revisionSelectedAccounts = [], revisionWorkings = {}, revisionSolvedMap = {
+      'two-pieces': {},
+      'fearless': {},
+      'pink-panda': {},
+      'friendly-neighbourhood-guy': {},
+      'red-demons': {},
+      'army': {},
+      'courageous-adaptability': {}
+    };
+
+    function formatAmount(v) { return Number(v).toLocaleString('en-US'); }
+    function getNormalType(accountName) { return ['Expense', 'Asset', 'Drawings'].includes(accountTypeMap[accountName] || 'Asset') ? 'Dr' : 'Cr'; }
+    function entryFromTypeAndChange(accountName, change) { const normal = getNormalType(accountName); return change === 'Increase' ? normal : (normal === 'Dr' ? 'Cr' : 'Dr'); }
+
+    function buildLedger(entries) {
+      const ledger = {};
+      entries.forEach(tx => {
+        if (tx.postings && tx.postings.length) {
+          tx.postings.forEach(posting => {
+            posting.lines.forEach(line => {
+              if (!ledger[line.name]) ledger[line.name] = [];
+              const counterparts = posting.lines.filter(other => other.name !== line.name).map(other => other.name).join(', ');
+              ledger[line.name].push({ txId: tx.id, date: tx.date || 'Xxxx', particulars: counterparts || '—', entry: line.entry, amount: line.amount });
+            });
+          });
+        } else {
+          const occurrenceCounter = {};
+          tx.accounts.forEach(acc => {
+            if (!ledger[acc.name]) ledger[acc.name] = [];
+            occurrenceCounter[acc.name] = (occurrenceCounter[acc.name] || 0) + 1;
+            let amount;
+            if (acc.amount !== undefined && acc.amount !== '') amount = acc.amount;
+            else if (tx.answerAmountsByName && tx.answerAmountsByName[acc.name] && tx.answerAmountsByName[acc.name][occurrenceCounter[acc.name] - 1] !== undefined) amount = tx.answerAmountsByName[acc.name][occurrenceCounter[acc.name] - 1];
+            else if (tx.answerAmount !== undefined) amount = tx.answerAmount;
+            else amount = tx.amount;
+            const counterparts = tx.accounts.filter(other => other !== acc).map(other => other.name).join(', ');
+            ledger[acc.name].push({ txId: tx.id, date: tx.date || 'Xxxx', particulars: counterparts || '—', entry: acc.entry, amount });
+          });
+        }
+      });
+      return ledger;
+    }
+
+    function buildLedgerRows(postings, options = {}) {
+      let balance = 0;
+      const rows = [];
+      const openingDate = options.openingDate || 'Xxxx';
+      const closingDate = options.closingDate || 'Xxxx';
+      if (options.includeOpening !== false) rows.push({ date: openingDate, particulars: 'Balance b/d', dr: '', cr: '', balance: '0' });
+      postings.forEach(post => {
+        if (post.entry === 'Dr') balance += Number(post.amount); else balance -= Number(post.amount);
+        const balanceLabel = balance === 0 ? '0' : `${formatAmount(Math.abs(balance))} ${balance > 0 ? 'Dr' : 'Cr'}`;
+        rows.push({ date: post.date || 'Xxxx', particulars: post.particulars, dr: post.entry === 'Dr' ? formatAmount(post.amount) : '', cr: post.entry === 'Cr' ? formatAmount(post.amount) : '', balance: balanceLabel });
+      });
+      rows.push({ isSpacer: true });
+      rows.push({ date: closingDate, particulars: 'Balance b/d', dr: '', cr: '', balance: balance === 0 ? '0' : `${formatAmount(Math.abs(balance))} ${balance > 0 ? 'Dr' : 'Cr'}` });
+      return rows;
+    }
+
+    function setActiveTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      document.querySelectorAll('.tab-content').forEach(panel => panel.classList.toggle('active', panel.id === tabId));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+
+    function getCurrentTx() { return transactions.find(t => t.id === selectedId); }
+    function getCurrentCaseStudy() { return caseStudies[currentCaseStudyKey]; }
+    function getCurrentCaseTransactions() { return getCurrentCaseStudy().transactions; }
+    function getCurrentCaseTx() { return getCurrentCaseTransactions().find(t => t.id === caseSelectedId); }
+    function getCurrentRevisionStudy() { return revisionStudies[currentRevisionStudyKey]; }
+    function getCurrentRevisionTransactions() { return getCurrentRevisionStudy().transactions; }
+    function getCurrentRevisionTx() { return getCurrentRevisionTransactions().find(t => t.id === revisionSelectedId); }
+    function getRevisionDefaultAmount(tx, name, occurrenceIndex) {
+      if (tx.answerAmountsByName && tx.answerAmountsByName[name] && tx.answerAmountsByName[name][occurrenceIndex - 1] !== undefined) return '';
+      if (tx.answerAmount !== undefined) return '';
+      const matched = tx.accounts.filter(acc => acc.name === name)[occurrenceIndex - 1];
+      if (matched && matched.amount !== undefined) return matched.amount;
+      return tx.amount ?? '';
+    }
+
+    function updateProgress() {
+      const solvedCount = Object.keys(solvedMap).length;
+      document.getElementById('progressText').textContent = `${solvedCount}/${transactions.length} transactions`;
+      document.getElementById('progressFill').style.width = `${(solvedCount / transactions.length) * 100}%`;
+    }
+
+    function formatTransactionBank() {
+      const bank = document.getElementById('transactionBank');
+      const grouped = {};
+      transactions.forEach(t => { if (!grouped[t.category]) grouped[t.category] = []; grouped[t.category].push(t); });
+      bank.innerHTML = '';
+      Object.keys(grouped).forEach(category => {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = `<div class="bank-category">${category}</div>`;
+        grouped[category].forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'bank-item' + (selectedId === item.id ? ' active' : '');
+          div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span>#${item.id}</span><span>${solvedMap[item.id] ? '✓' : ''}</span></div><div style="margin-top:6px; line-height:1.5;">${item.prompt}</div>`;
+          div.onclick = () => { selectedId = item.id; selectedAccounts = []; workings = {}; clearFeedback(); renderPractice(); formatTransactionBank(); };
+          wrapper.appendChild(div);
+        });
+        bank.appendChild(wrapper);
+      });
+    }
+
+    function renderAccountSelector(containerId, selectedArray, workingObj, tx, clearFn, renderOptionsFn, renderTokensFn) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      const expectedCounts = {};
+      tx.accounts.forEach(acc => { expectedCounts[acc.name] = (expectedCounts[acc.name] || 0) + 1; });
+      allAccountOptions.forEach(name => {
+        const currentCount = selectedArray.filter(item => item.name === name).length;
+        const expectedCount = expectedCounts[name] || 0;
+        const maxSelectable = expectedCount > 0 ? expectedCount : 1;
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (currentCount > 0 ? ' active' : '');
+        btn.innerHTML = expectedCount > 1 ? `${name} <span style="margin-left:6px; font-size:12px; opacity:0.9;">${currentCount}/${expectedCount}</span>` : name;
+        btn.onclick = () => {
+          if (currentCount >= maxSelectable) {
+            const existingIndex = selectedArray.findIndex(item => item.name === name);
+            if (existingIndex >= 0) { const removed = selectedArray[existingIndex]; selectedArray.splice(existingIndex, 1); delete workingObj[removed.key]; }
+          } else {
+            const key = `${name}__${Date.now()}__${Math.random().toString(36).slice(2,7)}`;
+            selectedArray.push({ key, name });
+            workingObj[key] = { name, change: 'Increase', entry: entryFromTypeAndChange(name, 'Increase'), amount: tx.amount };
+          }
+          clearFn(); renderOptionsFn(); renderTokensFn();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTokenCards(containerId, selectedArray, workingObj, tx, clearFn, renderOptionsFn, renderTokensFn, removeAttr, actionAttr, inputAttr) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = '';
+      selectedArray.forEach(item => {
+        const name = item.name, key = item.key, type = accountTypeMap[name] || 'Asset';
+        const w = workingObj[key] || { name, change: 'Increase', entry: entryFromTypeAndChange(name, 'Increase'), amount: tx.amount };
+        const sameNameCount = selectedArray.filter(entry => entry.name === name).length;
+        const sameNameIndex = selectedArray.filter(entry => entry.name === name).findIndex(entry => entry.key === key) + 1;
+        const card = document.createElement('div');
+        card.className = 'token-card';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <strong>${name}${sameNameCount > 1 ? ` (${sameNameIndex})` : ''}</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge ${type}">${type}</span>
+              <button ${removeAttr}="${key}" class="small-btn" style="padding:6px 10px;">✕</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;"><div class="token-label">Change token</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="small-btn ${w.change === 'Increase' ? 'active' : ''}" ${actionAttr}="change" data-key="${key}" data-value="Increase">➕ Increase</button><button class="small-btn ${w.change === 'Decrease' ? 'active' : ''}" ${actionAttr}="change" data-key="${key}" data-value="Decrease">➖ Decrease</button></div></div>
+          <div style="margin-bottom:14px;"><div class="token-label">Entry token</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="small-btn ${w.entry === 'Dr' ? 'active' : ''}" ${actionAttr}="entry" data-key="${key}" data-value="Dr">Dr</button><button class="small-btn ${w.entry === 'Cr' ? 'active' : ''}" ${actionAttr}="entry" data-key="${key}" data-value="Cr">Cr</button></div></div>
+          <div><div class="token-label">Amount token</div><input type="number" value="${w.amount}" ${inputAttr}="amount" data-key="${key}" /></div>`;
+        grid.appendChild(card);
+      });
+      grid.querySelectorAll(`[${removeAttr}]`).forEach(btn => btn.onclick = () => { const key = btn.getAttribute(removeAttr); const idx = selectedArray.findIndex(item => item.key === key); if (idx >= 0) { delete workingObj[selectedArray[idx].key]; selectedArray.splice(idx, 1); } clearFn(); renderOptionsFn(); renderTokensFn(); });
+      grid.querySelectorAll(`[${actionAttr}]`).forEach(btn => btn.onclick = () => { const key = btn.dataset.key; const value = btn.dataset.value; const action = btn.getAttribute(actionAttr); if (action === 'change') { workingObj[key].change = value; workingObj[key].entry = entryFromTypeAndChange(workingObj[key].name, value); } else { workingObj[key].entry = value; } clearFn(); renderTokensFn(); });
+      grid.querySelectorAll(`[${inputAttr}]`).forEach(input => input.oninput = () => { workingObj[input.dataset.key].amount = Number(input.value); clearFn(); });
+    }
+
+    function getAccountFeedback(selectedArray, workingObj, tx) {
+      const expectedNameCounts = {}, selectedNameCounts = {};
+      tx.accounts.forEach(acc => { expectedNameCounts[acc.name] = (expectedNameCounts[acc.name] || 0) + 1; });
+      selectedArray.forEach(item => { selectedNameCounts[item.name] = (selectedNameCounts[item.name] || 0) + 1; });
+      const expectedNames = Object.keys(expectedNameCounts), selectedNames = Object.keys(selectedNameCounts);
+      const missingNames = expectedNames.filter(name => !selectedNameCounts[name]);
+      const extraNames = selectedNames.filter(name => !expectedNameCounts[name]);
+      const wrongDuplicateNames = expectedNames.filter(name => selectedNameCounts[name] && selectedNameCounts[name] !== expectedNameCounts[name]);
+      if (selectedArray.length !== tx.accounts.length) {
+        if (missingNames.length > 0 && extraNames.length === 0 && wrongDuplicateNames.length === 0) return 'few';
+        if (extraNames.length > 0 && missingNames.length === 0 && wrongDuplicateNames.length === 0) return 'many';
+      }
+      if (missingNames.length === 1 && extraNames.length === 1 && wrongDuplicateNames.length === 0) return 'onewrong';
+      if (wrongDuplicateNames.length === 1 && missingNames.length === 0 && extraNames.length === 0) return 'dup';
+      if (missingNames.length > 0 || extraNames.length > 0 || wrongDuplicateNames.length > 0) return 'accounts';
+      const expectedCounts = {}, actualCounts = {};
+      tx.accounts.forEach(acc => { const sig = `${acc.name}||${acc.change}||${acc.entry}||${acc.amount || tx.amount}`; expectedCounts[sig] = (expectedCounts[sig] || 0) + 1; });
+      selectedArray.forEach(item => { const u = workingObj[item.key]; if (!u) return; const sig = `${item.name}||${u.change}||${u.entry}||${Number(u.amount)}`; actualCounts[sig] = (actualCounts[sig] || 0) + 1; });
+      const allKeys = new Set([...Object.keys(expectedCounts), ...Object.keys(actualCounts)]);
+      for (const key of allKeys) if ((expectedCounts[key] || 0) !== (actualCounts[key] || 0)) return 'details';
+      return 'correct';
+    }
+
+    function showFeedback(ok, msg) { document.getElementById('feedbackBox').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">${msg}</div>`; }
+    function clearFeedback() { document.getElementById('feedbackBox').innerHTML = ''; }
+    function renderPractice() {
+      const tx = getCurrentTx();
+      document.getElementById('txPrompt').innerHTML = `<strong>Transaction:</strong> ${tx.prompt}`;
+      renderAccountSelector('accountOptions', selectedAccounts, workings, tx, clearFeedback, renderPractice, renderPracticeTokens);
+      renderPracticeTokens();
+    }
+    function renderPracticeTokens() { renderTokenCards('tokenGrid', selectedAccounts, workings, getCurrentTx(), clearFeedback, renderPractice, renderPracticeTokens, 'data-remove-key', 'data-action', 'data-input'); }
+    function checkAnswer() {
+      const result = getAccountFeedback(selectedAccounts, workings, getCurrentTx());
+      if (result === 'few') return showFeedback(false, 'You may have selected too few accounts. Check whether one account should appear again or if another affected account is missing.');
+      if (result === 'many') return showFeedback(false, 'You may have selected too many accounts. Remove the account that is not affected by the transaction.');
+      if (result === 'onewrong') return showFeedback(false, 'You are close. One affected account is incorrect. Re-read the transaction carefully.');
+      if (result === 'dup') return showFeedback(false, 'The accounts look close, but one account may need to be used more or fewer times. Check the transaction carefully.');
+      if (result === 'accounts') return showFeedback(false, 'Review the affected accounts first. Think about which accounts increase, decrease, or appear more than once.');
+      if (result === 'details') return showFeedback(false, 'The selected accounts are likely correct, but check the change, Dr/Cr, or amount for one of the account entries.');
+      solvedMap[getCurrentTx().id] = getCurrentTx();
+      showFeedback(true, 'Correct. This transaction has been posted successfully.'); updateProgress(); formatTransactionBank(); renderConsolidate();
+    }
+    function resetCurrent() { selectedAccounts = []; workings = {}; clearFeedback(); renderPractice(); }
+
+    function renderJournalAndLedger(entries, journalId, ledgerId, closingDate, emptyJournal, emptyLedger) {
+      const journalArea = document.getElementById(journalId), ledgerArea = document.getElementById(ledgerId);
+      if (entries.length === 0) { journalArea.innerHTML = `<div class="soft-box">${emptyJournal}</div>`; ledgerArea.innerHTML = `<div class="soft-box">${emptyLedger}</div>`; return; }
+      journalArea.innerHTML = entries.map(tx => {
+        let blocks = [];
+        if (tx.postings && tx.postings.length) {
+          blocks = tx.postings.map(posting => {
+            const drLines = posting.lines.filter(a => a.entry === 'Dr').map(a => `Dr ${a.name} ${a.amount}`).join('<br>');
+            const crLines = posting.lines.filter(a => a.entry === 'Cr').map(a => `&nbsp;&nbsp;&nbsp;&nbsp;Cr ${a.name} ${a.amount}`).join('<br>');
+            return `<div class="journal-code">${drLines}<br>${crLines}${posting.narration ? `<br><br><em>${posting.narration}</em>` : ''}</div>`;
+          });
+        } else {
+          const occurrenceCounter = {};
+          const drLines = tx.accounts.filter(a => a.entry === 'Dr').map(a => {
+            occurrenceCounter[a.name] = (occurrenceCounter[a.name] || 0) + 1;
+            let amount;
+            if (a.amount !== undefined && a.amount !== '') amount = a.amount;
+            else if (tx.answerAmountsByName && tx.answerAmountsByName[a.name] && tx.answerAmountsByName[a.name][occurrenceCounter[a.name] - 1] !== undefined) amount = tx.answerAmountsByName[a.name][occurrenceCounter[a.name] - 1];
+            else if (tx.answerAmount !== undefined) amount = tx.answerAmount;
+            else amount = tx.amount;
+            return `Dr ${a.name} ${amount}`;
+          }).join('<br>');
+          const crCounter = {};
+          const crLines = tx.accounts.filter(a => a.entry === 'Cr').map(a => {
+            crCounter[a.name] = (crCounter[a.name] || 0) + 1;
+            let amount;
+            if (a.amount !== undefined && a.amount !== '') amount = a.amount;
+            else if (tx.answerAmountsByName && tx.answerAmountsByName[a.name] && tx.answerAmountsByName[a.name][crCounter[a.name] - 1] !== undefined) amount = tx.answerAmountsByName[a.name][crCounter[a.name] - 1];
+            else if (tx.answerAmount !== undefined) amount = tx.answerAmount;
+            else amount = tx.amount;
+            return `&nbsp;&nbsp;&nbsp;&nbsp;Cr ${a.name} ${amount}`;
+          }).join('<br>');
+          blocks = [`<div class="journal-code">${drLines}<br>${crLines}${tx.narration ? `<br><br><em>${tx.narration}</em>` : ''}</div>`];
+        }
+        return `<div class="journal-entry"><div><strong>${tx.date || ('#' + tx.id)}</strong> ${tx.prompt}</div>${blocks.join('<div style="height:10px"></div>')}</div>`;
+      }).join('');
+      const ledger = buildLedger(entries);
+      ledgerArea.innerHTML = `<div class="ledger-grid">${Object.keys(ledger).map(name => {
+        const type = accountTypeMap[name] || 'Asset';
+        const rows = buildLedgerRows(ledger[name], { includeOpening: false, closingDate: closingDate || 'Xxxx' });
+        return `<div class="ledger-card"><div class="ledger-head"><strong>${name} account</strong><span class="badge ${type}">${type}</span></div><div class="ledger-table-wrap"><table class="ledger-syllabus-table"><thead><tr><th style="width:14%;">Date</th><th>Particulars</th><th style="width:14%;">Dr</th><th style="width:14%;">Cr</th><th style="width:20%;">Balance</th></tr></thead><tbody>${rows.map(row => row.isSpacer ? '<tr class="ledger-empty-row"><td></td><td></td><td></td><td></td><td></td></tr>' : `<tr class="${row.particulars === 'Balance b/d' ? 'ledger-balance-row' : ''}"><td>${row.date}</td><td>${row.particulars}</td><td>${row.dr || ''}</td><td>${row.cr || ''}</td><td>${row.balance}</td></tr>`).join('')}</tbody></table></div></div>`;
+      }).join('')}</div>`;
+    }
+    function renderConsolidate() { renderJournalAndLedger(Object.values(solvedMap).sort((a,b)=>a.id-b.id), 'journalArea', 'ledgerArea', 'Xxxx', 'Complete transactions in the Practice tab. Correctly solved transactions will appear here as journal entries.', 'Ledger accounts will auto-generate here after students post transactions correctly.'); }
+
+    function clearCaseFeedback() { document.getElementById('caseFeedbackBox').innerHTML = ''; }
+    function showCaseFeedback(ok, msg) { document.getElementById('caseFeedbackBox').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">${msg}</div>`; }
+    function renderCaseStudyHeader() { const study = getCurrentCaseStudy(); document.getElementById('caseIntroBox').innerHTML = study.intro; document.getElementById('caseTaskBox').innerHTML = study.task; document.getElementById('caseScenarioTableBody').innerHTML = study.transactions.map(tx => `<tr><td>${tx.date}</td><td>${tx.prompt}</td></tr>`).join(''); }
+    function renderCaseTransactionBank() {
+      const bank = document.getElementById('caseTransactionBank'); bank.innerHTML = '';
+      const solved = caseSolvedMap[currentCaseStudyKey] || {};
+      getCurrentCaseTransactions().forEach(item => {
+        const div = document.createElement('div'); div.className = 'bank-item' + (caseSelectedId === item.id ? ' active' : '');
+        div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span>${item.date}</span><span>${solved[item.id] ? '✓' : ''}</span></div><div style="margin-top:6px; line-height:1.5;">${item.prompt}</div>`;
+        div.onclick = () => { caseSelectedId = item.id; caseSelectedAccounts = []; caseWorkings = {}; clearCaseFeedback(); renderCasePractice(); renderCaseTransactionBank(); };
+        bank.appendChild(div);
+      });
+    }
+    function renderCasePractice() { const tx = getCurrentCaseTx(); document.getElementById('caseTxPrompt').innerHTML = `<strong>Transaction:</strong> ${tx.prompt}`; document.getElementById('caseNarrationInput').value = ''; renderAccountSelector('caseAccountOptions', caseSelectedAccounts, caseWorkings, tx, clearCaseFeedback, renderCasePractice, renderCaseTokens); renderCaseTokens(); }
+    function renderCaseTokens() { renderTokenCards('caseTokenGrid', caseSelectedAccounts, caseWorkings, getCurrentCaseTx(), clearCaseFeedback, renderCasePractice, renderCaseTokens, 'data-case-remove-key', 'data-case-action', 'data-case-input'); }
+    function checkCaseAnswer() {
+      const result = getAccountFeedback(caseSelectedAccounts, caseWorkings, getCurrentCaseTx());
+      if (result === 'few') return showCaseFeedback(false, 'You may have selected too few accounts. Check whether one account should appear again or if another affected account is missing.');
+      if (result === 'many') return showCaseFeedback(false, 'You may have selected too many accounts. Remove the account that is not affected by the transaction.');
+      if (result === 'onewrong') return showCaseFeedback(false, 'You are close. One affected account is incorrect. Re-read the transaction carefully.');
+      if (result === 'dup') return showCaseFeedback(false, 'The accounts look close, but one account may need to be used more or fewer times. Check the transaction carefully.');
+      if (result === 'accounts') return showCaseFeedback(false, 'Review the affected accounts first. Think about which accounts increase, decrease, or appear more than once.');
+      if (result === 'details') return showCaseFeedback(false, 'The selected accounts are likely correct, but check the change, Dr/Cr, or amount for one of the account entries.');
+      if (document.getElementById('caseNarrationInput').value.trim().toLowerCase() !== getCurrentCaseTx().narration.trim().toLowerCase()) return showCaseFeedback(false, 'The journal entry looks close, but the narration is not correct yet.');
+      caseSolvedMap[currentCaseStudyKey][getCurrentCaseTx().id] = getCurrentCaseTx(); showCaseFeedback(true, 'Correct. This case-study journal entry has been posted successfully.'); renderCaseTransactionBank(); renderCaseConsolidate();
+    }
+    function resetCaseCurrent() { caseSelectedAccounts = []; caseWorkings = {}; document.getElementById('caseNarrationInput').value = ''; clearCaseFeedback(); renderCasePractice(); }
+    function renderCaseConsolidate() { renderJournalAndLedger(Object.values(caseSolvedMap[currentCaseStudyKey] || {}).sort((a,b)=>a.id-b.id), 'caseJournalArea', 'caseLedgerArea', getCurrentCaseStudy().closingDate || 'Xxxx', 'Complete the scenario transactions above. Correctly solved entries will appear here with narrations.', 'Ledger accounts for the case study will auto-generate here after students post transactions correctly.'); }
+
+    function clearRevisionFeedback() { document.getElementById('revisionFeedbackBox').innerHTML = ''; }
+    function showRevisionFeedback(ok, msg) { document.getElementById('revisionFeedbackBox').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">${msg}</div>`; }
+    function renderRevisionStudyHeader() { const study = getCurrentRevisionStudy(); document.getElementById('revisionIntroBox').innerHTML = study.intro; document.getElementById('revisionTaskBox').innerHTML = study.task; document.getElementById('revisionScenarioTableBody').innerHTML = study.transactions.map(tx => `<tr><td>${tx.date}</td><td>${tx.prompt}</td></tr>`).join(''); }
+    function renderRevisionTransactionBank() {
+      const bank = document.getElementById('revisionTransactionBank'); bank.innerHTML = '';
+      const solved = revisionSolvedMap[currentRevisionStudyKey] || {};
+      getCurrentRevisionTransactions().forEach(item => {
+        const div = document.createElement('div'); div.className = 'bank-item' + (revisionSelectedId === item.id ? ' active' : '');
+        div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span>${item.date}</span><span>${solved[item.id] ? '✓' : ''}</span></div><div style="margin-top:6px; line-height:1.5;">${item.prompt}</div>`;
+        div.onclick = () => { revisionSelectedId = item.id; revisionSelectedAccounts = []; revisionWorkings = {}; clearRevisionFeedback(); renderRevisionPractice(); renderRevisionTransactionBank(); };
+        bank.appendChild(div);
+      });
+    }
+    function renderRevisionPractice() { const tx = getCurrentRevisionTx(); document.getElementById('revisionTxPrompt').innerHTML = `<strong>Transaction:</strong> ${tx.prompt}`; renderRevisionAccountOptions(); renderRevisionTokens(); }
+    function renderRevisionAccountOptions() {
+      const wrap = document.getElementById('revisionAccountOptions');
+      const tx = getCurrentRevisionTx();
+      wrap.innerHTML = '';
+      const expectedCounts = {};
+      tx.accounts.forEach(acc => { expectedCounts[acc.name] = (expectedCounts[acc.name] || 0) + 1; });
+      allAccountOptions.forEach(name => {
+        const currentCount = revisionSelectedAccounts.filter(item => item.name === name).length;
+        const expectedCount = expectedCounts[name] || 0;
+        const maxSelectable = expectedCount > 0 ? expectedCount : 1;
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (currentCount > 0 ? ' active' : '');
+        btn.innerHTML = expectedCount > 1 ? `${name} <span style="margin-left:6px; font-size:12px; opacity:0.9;">${currentCount}/${expectedCount}</span>` : name;
+        btn.onclick = () => {
+          if (currentCount >= maxSelectable) {
+            const existingIndex = revisionSelectedAccounts.findIndex(item => item.name === name);
+            if (existingIndex >= 0) {
+              const removed = revisionSelectedAccounts[existingIndex];
+              revisionSelectedAccounts.splice(existingIndex, 1);
+              delete revisionWorkings[removed.key];
+            }
+          } else {
+            const key = `${name}__${Date.now()}__${Math.random().toString(36).slice(2,7)}`;
+            const occurrenceIndex = revisionSelectedAccounts.filter(item => item.name === name).length + 1;
+            revisionSelectedAccounts.push({ key, name });
+            revisionWorkings[key] = { name, change: 'Increase', entry: entryFromTypeAndChange(name, 'Increase'), amount: getRevisionDefaultAmount(tx, name, occurrenceIndex) };
+          }
+          clearRevisionFeedback();
+          renderRevisionAccountOptions();
+          renderRevisionTokens();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+    function renderRevisionTokens() {
+      const grid = document.getElementById('revisionTokenGrid');
+      const tx = getCurrentRevisionTx();
+      grid.innerHTML = '';
+      revisionSelectedAccounts.forEach(item => {
+        const name = item.name, key = item.key, type = accountTypeMap[name] || 'Asset';
+        const sameNameCount = revisionSelectedAccounts.filter(entry => entry.name === name).length;
+        const sameNameIndex = revisionSelectedAccounts.filter(entry => entry.name === name).findIndex(entry => entry.key === key) + 1;
+        const w = revisionWorkings[key] || { name, change: 'Increase', entry: entryFromTypeAndChange(name, 'Increase'), amount: getRevisionDefaultAmount(tx, name, sameNameIndex) };
+        const card = document.createElement('div');
+        card.className = 'token-card';
+        card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;"><strong>${name}${sameNameCount > 1 ? ` (${sameNameIndex})` : ''}</strong><div style="display:flex; align-items:center; gap:8px;"><span class="badge ${type}">${type}</span><button data-revision-remove-key="${key}" class="small-btn" style="padding:6px 10px;">✕</button></div></div><div style="margin-bottom:14px;"><div class="token-label">Change token</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="small-btn ${w.change === 'Increase' ? 'active' : ''}" data-revision-action="change" data-key="${key}" data-value="Increase">➕ Increase</button><button class="small-btn ${w.change === 'Decrease' ? 'active' : ''}" data-revision-action="change" data-key="${key}" data-value="Decrease">➖ Decrease</button></div></div><div style="margin-bottom:14px;"><div class="token-label">Entry token</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="small-btn ${w.entry === 'Dr' ? 'active' : ''}" data-revision-action="entry" data-key="${key}" data-value="Dr">Dr</button><button class="small-btn ${w.entry === 'Cr' ? 'active' : ''}" data-revision-action="entry" data-key="${key}" data-value="Cr">Cr</button></div></div><div><div class="token-label">Amount token</div><input type="number" value="${w.amount}" data-revision-input="amount" data-key="${key}" /></div>`;
+        grid.appendChild(card);
+      });
+      grid.querySelectorAll('[data-revision-remove-key]').forEach(btn => btn.onclick = () => { const key = btn.getAttribute('data-revision-remove-key'); const idx = revisionSelectedAccounts.findIndex(item => item.key === key); if (idx >= 0) { delete revisionWorkings[revisionSelectedAccounts[idx].key]; revisionSelectedAccounts.splice(idx, 1); } clearRevisionFeedback(); renderRevisionAccountOptions(); renderRevisionTokens(); });
+      grid.querySelectorAll('[data-revision-action]').forEach(btn => btn.onclick = () => { const key = btn.dataset.key; const value = btn.dataset.value; const action = btn.getAttribute('data-revision-action'); if (action === 'change') { revisionWorkings[key].change = value; revisionWorkings[key].entry = entryFromTypeAndChange(revisionWorkings[key].name, value); } else { revisionWorkings[key].entry = value; } clearRevisionFeedback(); renderRevisionTokens(); });
+      grid.querySelectorAll('[data-revision-input]').forEach(input => input.oninput = () => { revisionWorkings[input.dataset.key].amount = Number(input.value); clearRevisionFeedback(); });
+    }
+    function checkRevisionAnswer() {
+      const tx = getCurrentRevisionTx();
+      const expectedNameCounts = {}, selectedNameCounts = {};
+      tx.accounts.forEach(acc => { expectedNameCounts[acc.name] = (expectedNameCounts[acc.name] || 0) + 1; });
+      revisionSelectedAccounts.forEach(item => { selectedNameCounts[item.name] = (selectedNameCounts[item.name] || 0) + 1; });
+      const expectedNames = Object.keys(expectedNameCounts), selectedNames = Object.keys(selectedNameCounts);
+      const missingNames = expectedNames.filter(name => !selectedNameCounts[name]);
+      const extraNames = selectedNames.filter(name => !expectedNameCounts[name]);
+      const wrongDuplicateNames = expectedNames.filter(name => selectedNameCounts[name] && selectedNameCounts[name] !== expectedNameCounts[name]);
+      if (revisionSelectedAccounts.length !== tx.accounts.length) {
+        if (missingNames.length > 0 && extraNames.length === 0 && wrongDuplicateNames.length === 0) return showRevisionFeedback(false, 'You may have selected too few accounts. Check whether one account should appear again or if another affected account is missing.');
+        if (extraNames.length > 0 && missingNames.length === 0 && wrongDuplicateNames.length === 0) return showRevisionFeedback(false, 'You may have selected too many accounts. Remove the account that is not affected by the transaction.');
+      }
+      if (missingNames.length === 1 && extraNames.length === 1 && wrongDuplicateNames.length === 0) return showRevisionFeedback(false, 'You are close. One affected account is incorrect. Re-read the transaction carefully.');
+      if (wrongDuplicateNames.length === 1 && missingNames.length === 0 && extraNames.length === 0) return showRevisionFeedback(false, 'The accounts look close, but one account may need to be used more or fewer times. Check the transaction carefully.');
+      if (missingNames.length > 0 || extraNames.length > 0 || wrongDuplicateNames.length > 0) return showRevisionFeedback(false, 'Review the affected accounts first. Think about which accounts increase, decrease, or appear more than once.');
+      const expectedCounts = {};
+      const nameOccurrenceCounter = {};
+      tx.accounts.forEach(acc => {
+        nameOccurrenceCounter[acc.name] = (nameOccurrenceCounter[acc.name] || 0) + 1;
+        let expectedAmount;
+        if (tx.answerAmountsByName && tx.answerAmountsByName[acc.name] && tx.answerAmountsByName[acc.name][nameOccurrenceCounter[acc.name] - 1] !== undefined) expectedAmount = tx.answerAmountsByName[acc.name][nameOccurrenceCounter[acc.name] - 1];
+        else if (tx.answerAmount !== undefined) expectedAmount = tx.answerAmount;
+        else expectedAmount = acc.amount ?? tx.amount;
+        const signature = `${acc.name}||${acc.change}||${acc.entry}||${expectedAmount}`;
+        expectedCounts[signature] = (expectedCounts[signature] || 0) + 1;
+      });
+      const actualCounts = {};
+      revisionSelectedAccounts.forEach(item => {
+        const user = revisionWorkings[item.key];
+        if (!user) return;
+        const signature = `${item.name}||${user.change}||${user.entry}||${Number(user.amount)}`;
+        actualCounts[signature] = (actualCounts[signature] || 0) + 1;
+      });
+      const allKeys = new Set([...Object.keys(expectedCounts), ...Object.keys(actualCounts)]);
+      for (const key of allKeys) if ((expectedCounts[key] || 0) !== (actualCounts[key] || 0)) return showRevisionFeedback(false, 'The selected accounts are likely correct, but check the change, Dr/Cr, or amount for one of the account entries.');
+      
+      revisionSolvedMap[currentRevisionStudyKey][tx.id] = tx;
+      showRevisionFeedback(true, 'Correct. This revision journal entry has been posted successfully.');
+      renderRevisionTransactionBank();
+      renderRevisionConsolidate();
+    }
+    function resetRevisionCurrent() { revisionSelectedAccounts = []; revisionWorkings = {}; clearRevisionFeedback(); renderRevisionPractice(); }
+    function renderRevisionConsolidate() { renderJournalAndLedger(Object.values(revisionSolvedMap[currentRevisionStudyKey] || {}).sort((a,b)=>a.id-b.id), 'revisionJournalArea', 'revisionLedgerArea', getCurrentRevisionStudy().closingDate || 'Xxxx', 'Complete the revision question above. Correctly solved entries will appear here with narrations.', 'Ledger accounts for the revision question will auto-generate here after students post transactions correctly.'); }
+
+    document.getElementById('checkBtn').onclick = checkAnswer;
+    document.getElementById('resetBtn').onclick = resetCurrent;
+    document.getElementById('randomBtn').onclick = () => { const choice = transactions[Math.floor(Math.random() * transactions.length)]; selectedId = choice.id; selectedAccounts = []; workings = {}; clearFeedback(); formatTransactionBank(); renderPractice(); };
+    document.getElementById('resetAllBtn').onclick = () => { solvedMap = {}; selectedId = 1; selectedAccounts = []; workings = {}; clearFeedback(); updateProgress(); formatTransactionBank(); renderPractice(); renderConsolidate(); };
+
+    document.getElementById('caseStudySelector').onchange = e => { currentCaseStudyKey = e.target.value; caseSelectedId = 1; caseSelectedAccounts = []; caseWorkings = {}; document.getElementById('caseNarrationInput').value = ''; clearCaseFeedback(); renderCaseStudyHeader(); renderCaseTransactionBank(); renderCasePractice(); renderCaseConsolidate(); };
+    document.getElementById('caseAutoNarrationBtn').onclick = () => { document.getElementById('caseNarrationInput').value = getCurrentCaseTx().narration; };
+    document.getElementById('caseCheckBtn').onclick = checkCaseAnswer;
+    document.getElementById('caseResetBtn').onclick = resetCaseCurrent;
+    document.getElementById('caseResetStudyBtn').onclick = () => { caseSolvedMap[currentCaseStudyKey] = {}; caseSelectedId = 1; caseSelectedAccounts = []; caseWorkings = {}; document.getElementById('caseNarrationInput').value = ''; clearCaseFeedback(); renderCaseTransactionBank(); renderCasePractice(); renderCaseConsolidate(); };
+    document.getElementById('caseRandomBtn').onclick = () => { const arr = getCurrentCaseTransactions(); const choice = arr[Math.floor(Math.random() * arr.length)]; caseSelectedId = choice.id; caseSelectedAccounts = []; caseWorkings = {}; document.getElementById('caseNarrationInput').value = ''; clearCaseFeedback(); renderCaseTransactionBank(); renderCasePractice(); };
+
+    document.getElementById('revisionStudySelector').onchange = e => { currentRevisionStudyKey = e.target.value; revisionSelectedId = 1; revisionSelectedAccounts = []; revisionWorkings = {}; clearRevisionFeedback(); renderRevisionStudyHeader(); renderRevisionTransactionBank(); renderRevisionPractice(); renderRevisionConsolidate(); };
+    
+    document.getElementById('revisionCheckBtn').onclick = checkRevisionAnswer;
+    document.getElementById('revisionResetBtn').onclick = resetRevisionCurrent;
+    document.getElementById('revisionResetStudyBtn').onclick = () => { revisionSolvedMap[currentRevisionStudyKey] = {}; revisionSelectedId = 1; revisionSelectedAccounts = []; revisionWorkings = {}; clearRevisionFeedback(); renderRevisionTransactionBank(); renderRevisionPractice(); renderRevisionConsolidate(); };
+    document.getElementById('revisionRandomBtn').onclick = () => { const arr = getCurrentRevisionTransactions(); const choice = arr[Math.floor(Math.random() * arr.length)]; revisionSelectedId = choice.id; revisionSelectedAccounts = []; revisionWorkings = {}; clearRevisionFeedback(); renderRevisionTransactionBank(); renderRevisionPractice(); };
+
+    updateProgress();
+    formatTransactionBank();
+    renderPractice();
+    renderConsolidate();
+    renderCaseStudyHeader();
+    renderCaseTransactionBank();
+    renderCasePractice();
+    renderCaseConsolidate();
+    renderRevisionStudyHeader();
+    renderRevisionTransactionBank();
+    renderRevisionPractice();
+    renderRevisionConsolidate();
+    setActiveTab('recap');
+  </script>
+  <script>
+    (function () {
+      function safeInit() {
+        if (typeof setActiveTab === 'function') {
+          document.querySelectorAll('.tab-btn').forEach(function (btn) {
+            btn.onclick = function () {
+              setActiveTab(btn.dataset.tab);
+            };
+          });
+        }
+
+        if (typeof updateProgress === 'function') updateProgress();
+        if (typeof formatTransactionBank === 'function') formatTransactionBank();
+        if (typeof renderPractice === 'function') renderPractice();
+        if (typeof renderConsolidate === 'function') renderConsolidate();
+        if (typeof renderCaseStudyHeader === 'function') renderCaseStudyHeader();
+        if (typeof renderCaseTransactionBank === 'function') renderCaseTransactionBank();
+        if (typeof renderCasePractice === 'function') renderCasePractice();
+        if (typeof renderCaseConsolidate === 'function') renderCaseConsolidate();
+        if (typeof renderRevisionStudyHeader === 'function') renderRevisionStudyHeader();
+        if (typeof renderRevisionTransactionBank === 'function') renderRevisionTransactionBank();
+        if (typeof renderRevisionPractice === 'function') renderRevisionPractice();
+        if (typeof renderRevisionConsolidate === 'function') renderRevisionConsolidate();
+        if (typeof setActiveTab === 'function') setActiveTab('recap');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', safeInit);
+      } else {
+        safeInit();
+      }
+    })();
+  </script>
+</body>
+</html>
